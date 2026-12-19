@@ -16,7 +16,7 @@ editor media in `fileadmin/` and caches are ignored – see `.gitignore`.
 | `fileadmin/form_definitions/` | Form framework forms |
 | `typo3conf/sites/1813/config.yaml` | Site configuration |
 | `typo3conf/PackageStates.php` | Active extensions |
-| `.htaccess` | Redirects + TYPO3 default rules (from the 2020 local copy, not re-downloaded) |
+| `.htaccess` | 4 custom redirects + TYPO3 11 default rules (the redirects come from the 2020 local copy, not re-downloaded) |
 | `db-typoscript/` | Export of the active `sys_template` records (TypoScript stored in the DB), reference only |
 
 `typo3conf/LocalConfiguration.php` is **not** tracked: it contains the encryption key,
@@ -41,4 +41,5 @@ The PHP 7.3 setup on port 8073 (`C:\xampp_7.3\leipzig-run`) only works for TYPO3
   `toolbar_clear_processedfiles` removed (no TYPO3 11 version); DB compare (add/change only, the
   `zzz_deleted_*` renames of obsolete fields/tables not applied yet); wizards databaseRowsUpdateWizard,
   backendUserLanguage, sysLogChannel, shortcutRecordsMigration. Dev base URL in the site config → port 8083.
-  No template/TypoScript changes needed.
+  No template/TypoScript changes needed. `.htaccess` replaced with the TYPO3 11 default (needed for the
+  `/typo3/...` backend routes), keeping the 4 redirect lines at the top.
