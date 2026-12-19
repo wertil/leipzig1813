@@ -1,6 +1,7 @@
 # leipzig1813.com – custom TYPO3 files
 
-Site-specific files of https://www.leipzig1813.com (TYPO3 10.4.3, PHP 7.4 on IONOS),
+Site-specific files of https://www.leipzig1813.com (live: TYPO3 10.4.3, PHP 7.4 on IONOS;
+local copy: TYPO3 10.4.37),
 tracked as the baseline before the upgrade to TYPO3 13 / PHP 8.4.
 
 Only custom files are in git. TYPO3 core (`typo3/`, `vendor/`, `index.php`), third-party
@@ -25,3 +26,11 @@ install tool password hash and DB credentials.
 
 Runs locally at http://localhost:8073/ via `C:\xampp_7.3\leipzig-run\start-leipzig1813.bat`
 (Apache + PHP 7.3 from XAMPP 7.3, MariaDB from `C:\xampp`, database `leipzig1813`).
+
+## Upgrade log
+
+- **10.4.3 → 10.4.37** (local, 2026-12-19): core files replaced (classic install), upgrade wizard
+  `svgFilesSanitization` run (no SVGs present), DB schema compare applied (core fields/indexes only,
+  nothing dropped). No custom files had to change.
+  Known pre-existing issue: `[globalVar = GP:L = …]` conditions in `fileadmin/private/typoscript/01_script/setup.ts`
+  and `fileadmin/site/conf/lang.txt` use the syntax removed in TYPO3 10, so they never match (logged as errors).
