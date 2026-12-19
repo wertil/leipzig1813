@@ -1,4 +1,4 @@
-[usergroup=*]
+[loginUser("*")]
    page.10.subparts.LOGIN = TEXT
    page.10.subparts.LOGIN.value(
       <form action="index.php?id=1" method="post">

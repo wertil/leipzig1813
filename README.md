@@ -32,5 +32,7 @@ Runs locally at http://localhost:8073/ via `C:\xampp_7.3\leipzig-run\start-leipz
 - **10.4.3 → 10.4.37** (local, 2026-12-19): core files replaced (classic install), upgrade wizard
   `svgFilesSanitization` run (no SVGs present), DB schema compare applied (core fields/indexes only,
   nothing dropped). No custom files had to change.
-  Known pre-existing issue: `[globalVar = GP:L = …]` conditions in `fileadmin/private/typoscript/01_script/setup.ts`
-  and `fileadmin/site/conf/lang.txt` use the syntax removed in TYPO3 10, so they never match (logged as errors).
+- **TypoScript conditions** (2026-12-19): old `[globalVar = GP:L = n]` / `[usergroup=*]` conditions
+  (removed syntax since TYPO3 10, never matched and logged errors) rewritten to
+  `[siteLanguage("languageId") == n]` / `[loginUser("*")]`. Note: the site config only defines German,
+  so the en/ru/fr translations in the DB are not reachable (same on live).

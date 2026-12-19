@@ -77,7 +77,7 @@ config {
 }
 
 // Language Englisch
-[globalVar = GP:L = 1]
+[siteLanguage("languageId") == 1]
 config.linkVars = L
 config.sys_language_uid = 1
 config.language = en
@@ -86,7 +86,7 @@ config.htmlTag_langKey = en_GB
     [global]
 
 #russisch
-    [globalVar = GP:L = 2]
+    [siteLanguage("languageId") == 2]
 config.language = ru
 config.locale_all = ru_RU
 config.htmlTag_langKey = ru
@@ -94,7 +94,7 @@ config.sys_language_uid = 2
     [global]
 
 // Language Francais
-    [globalVar = GP:L = 3]
+    [siteLanguage("languageId") == 3]
 config.linkVars = L
 config.sys_language_uid = 3
 config.language = fr
