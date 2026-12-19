@@ -1,7 +1,7 @@
 # leipzig1813.com – custom TYPO3 files
 
 Site-specific files of https://www.leipzig1813.com (live: TYPO3 10.4.3, PHP 7.4 on IONOS;
-local copy: TYPO3 10.4.37),
+local copy: TYPO3 11.5.41 on PHP 8.3),
 tracked as the baseline before the upgrade to TYPO3 13 / PHP 8.4.
 
 Only custom files are in git. TYPO3 core (`typo3/`, `vendor/`, `index.php`), third-party
@@ -24,8 +24,9 @@ install tool password hash and DB credentials.
 
 ## Local setup
 
-Runs locally at http://localhost:8073/ via `C:\xampp_7.3\leipzig-run\start-leipzig1813.bat`
-(Apache + PHP 7.3 from XAMPP 7.3, MariaDB from `C:\xampp`, database `leipzig1813`).
+Runs locally at http://localhost:8083/ via `C:\xampp_7.3\leipzig-run-83\start-leipzig1813-php83.bat`
+(Apache 2.4 binaries of `C:\xampp` + PHP 8.3 in `C:\php-8.3`, MariaDB from `C:\xampp`, database `leipzig1813`).
+The PHP 7.3 setup on port 8073 (`C:\xampp_7.3\leipzig-run`) only works for TYPO3 10 and is no longer used.
 
 ## Upgrade log
 
@@ -36,3 +37,8 @@ Runs locally at http://localhost:8073/ via `C:\xampp_7.3\leipzig-run\start-leipz
   (removed syntax since TYPO3 10, never matched and logged errors) rewritten to
   `[siteLanguage("languageId") == n]` / `[loginUser("*")]`. Note: the site config only defines German,
   so the en/ru/fr translations in the DB are not reachable (same on live).
+- **10.4.37 → 11.5.41** (local, 2026-12-19, PHP 8.3.38): core replaced; powermail 8.1.0 → 10.9.3;
+  `toolbar_clear_processedfiles` removed (no TYPO3 11 version); DB compare (add/change only, the
+  `zzz_deleted_*` renames of obsolete fields/tables not applied yet); wizards databaseRowsUpdateWizard,
+  backendUserLanguage, sysLogChannel, shortcutRecordsMigration. Dev base URL in the site config → port 8083.
+  No template/TypoScript changes needed.

@@ -65,9 +65,6 @@ return [
         'rte_ckeditor' => [
             'packagePath' => 'typo3/sysext/rte_ckeditor/',
         ],
-        'about' => [
-            'packagePath' => 'typo3/sysext/about/',
-        ],
         'adminpanel' => [
             'packagePath' => 'typo3/sysext/adminpanel/',
         ],
@@ -106,9 +103,6 @@ return [
         ],
         'powermail' => [
             'packagePath' => 'typo3conf/ext/powermail/',
-        ],
-        'toolbar_clear_processedfiles' => [
-            'packagePath' => 'typo3conf/ext/toolbar_clear_processedfiles/',
         ],
     ],
     'version' => 5,
