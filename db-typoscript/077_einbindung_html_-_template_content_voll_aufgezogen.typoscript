@@ -1,0 +1,18 @@
+# Exported from DB table sys_template (reference copy; the live value is in the database)
+# uid=77 pid=76 title='einbindung html - template | content voll aufgezogen' root=0 hidden=0
+
+# ---- constants ----
+
+
+# ---- setup ----
+page {
+    10 = FLUIDTEMPLATE
+    10 {
+        file = fileadmin/private/templates/template_home.html     
+     
+
+    }
+
+
+}
+

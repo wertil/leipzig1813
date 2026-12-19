@@ -1,0 +1,5 @@
+#meta.DC.Title = X Loco Systems
+#meta.DC.Publisher = X Loco Systems
+#meta.DC.Identifier = http://www.x-loco.de/
+#meta.DC.Rights = (c) X Loco Systems
+#page.shortcutIcon = fileadmin/img/icon/favicon.ico

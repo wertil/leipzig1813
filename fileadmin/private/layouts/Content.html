@@ -1,0 +1,26 @@
+<div id="fixed_bg"></div>
+<div id="wrapper">
+
+    <f:render partial="header" />
+
+    <div id="content">
+
+        <div id="content-left">
+            <f:cObject typoscriptObjectPath="lib.contentNavigation"/>
+        </div>
+
+        <div id="content-right">
+            <f:format.raw>{main}</f:format.raw>
+        </div>
+
+       <div class="image-bottom">
+           <f:format.raw>{bild_unten}</f:format.raw>
+       </div>
+
+    </div>
+
+    <f:render partial="subFooter" />
+
+</div>
+
+<f:render partial="footer" />

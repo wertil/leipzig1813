@@ -1,0 +1,80 @@
+
+// CONFIG
+// Einstellungen für Standardsprache
+config {
+  linkVars = L
+  uniqueLinkVars = 1
+  htmlTag_langKey = de_DE  
+  sys_language_uid = 0
+  language = de
+  #locale_all = de_DE
+  locale_all = de_DE.UTF8
+  sys_language_mode = content_fallback
+  #sys_language_overlay = hideNonTranslated
+}
+
+// Language Englisch
+[globalVar = GP:L = 1]
+  config.linkVars = L
+  config.sys_language_uid = 1
+  config.language = en
+  config.locale_all = en_GB
+  config.htmlTag_langKey = en_GB
+[global]
+
+#russisch
+[globalVar = GP:L = 2]
+  config.language = ru
+  config.locale_all = ru_RU
+  config.htmlTag_langKey = ru
+  config.sys_language_uid = 2
+[global]
+
+// Language Francais
+[globalVar = GP:L = 3]
+  config.linkVars = L
+  config.sys_language_uid = 3
+  config.language = fr
+  config.locale_all = fr_FR
+  config.htmlTag_langKey = fr_FR
+[global]
+
+temp.langmenu = HMENU
+temp.langmenu{
+# Ein Sprach-Menü wird erzeugt
+special = language
+# Reihenfolge und Auswahl der Sprachen im Menü
+special.value = 0,1,2,3
+special.normalWhenNoLanguage = 0
+wrap =<ul id="language_switch">|</ul>
+1 = TMENU
+1 {
+noBlur = 1
+# Standard Sprachen
+NO = 1
+NO {
+linkWrap =<li>|</li>
+# Standard-Titel für den Link wäre Seitenttitel
+# =&gt; anderer Text als Link-Text (Optionsschift)
+stdWrap.override = Deutsch || English || Russisch || Francais
+# Standardmäßige Verlinkung des Menüs ausschalten
+# Da diese sonstige GET-Parameter nicht enthält
+doNotLinkIt = 1
+# Nun wird der Link mit den aktuellen GET-Parametern neu aufgebaut
+stdWrap.typolink.parameter.data = page:uid
+stdWrap.typolink.additionalParams = &L=0 || &L=1 || &L=2 || &L=3
+stdWrap.typolink.addQueryString = 1
+stdWrap.typolink.addQueryString.exclude = L,id,no_cache
+stdWrap.typolink.addQueryString.method = GET
+#stdWrap.typolink.useCacheHash = 1
+#stdWrap.typolink.no_cache = 0
+}
+# Aktive Sprache
+ACT <.NO
+ACT.linkWrap =<li class="active">|</li>
+# NO + Übersetzung nicht vorhanden
+USERDEF1 <.NO
+# ACT + Übersetzung nicht vorhanden
+USERDEF2 < .ACT
+}
+}

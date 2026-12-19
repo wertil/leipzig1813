@@ -1,0 +1,18 @@
+# Exported from DB table sys_template (reference copy; the live value is in the database)
+# uid=80 pid=271 title='1813' root=0 hidden=0
+
+# ---- constants ----
+
+
+# ---- setup ----
+page = PAGE
+page {
+headerData.10 = HTML
+headerData.10.value (
+
+  <style type="text/css">
+  body {background: none repeat scroll 0 0 #c7c2ba;}
+  body #wrapper {background: #ebeae2!important;}
+  </style>
+)
+}

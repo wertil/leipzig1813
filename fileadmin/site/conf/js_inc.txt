@@ -1,0 +1,1 @@
+page.includeJS.file1 = fileadmin/site/js/jquery-1.7.1.min.js

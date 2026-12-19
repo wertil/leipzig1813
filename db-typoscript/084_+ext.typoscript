@@ -1,0 +1,52 @@
+# Exported from DB table sys_template (reference copy; the live value is in the database)
+# uid=84 pid=328 title='+ext' root=0 hidden=0
+
+# ---- constants ----
+
+
+# ---- setup ----
+# Formulaer name+id festlegen
+tt_content.mailform.20 {
+  accessibility = 1
+  noWrapAttr=1
+  formName = anmeldung
+  dontMd5FieldNames = 1
+  REQ = 1
+  layout = <div class="form_input">###LABEL### ###FIELD###</div>
+  COMMENT.layout = <div>###LABEL###</div>
+   
+  ### doppeltes LABEL
+  // RADIO.layout = <div>###LABEL### ###FIELD###</div>
+  RADIO.layout = <div class="radio">###LABEL### ###FIELD###</div>
+   
+  LABEL.layout = <div class="label">###LABEL### ###FIELD###</div>
+   
+  ### Möglichkeit die Input Felder nebeneinander sauber
+  ### darzustellen
+  labelWrap.wrap = <div class='label_input'>|</div>
+  //labelWrap.wrap = <div style="width:350px;">|</div>
+   
+  commentWrap.wrap = |
+   
+  ### nach jeden Optionsfeld ein Umbruch, lässt man den weg, sind
+  ### die Optionsfelder nacheinander
+  radioWrap.wrap = |
+   
+  ### Das selbe gilt für benötigte Felder in Formularen
+  REQ.labelWrap.wrap = <div class="label_input required">|</div>
+  stdWrap.wrap =  <div id="anmeldung">|</div>
+}
+
+# eigene klassen vergeben
+tt_content.mailform.20 {
+  params >
+  params.input = class="mf-input"
+  params.password = class="mf-pass"
+  params.textarea = class="mf-text"
+  params.check = class="mf-check"
+  params.radio = class="mf-radio"
+  params.select = class="mf-select"
+  params.file = class="mf-file"
+  params.reset = class="mf-reset"
+  params.submit = class="mf-submit"
+}

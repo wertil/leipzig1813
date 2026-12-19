@@ -1,0 +1,22 @@
+# Whitelist: only the site's own custom files are tracked.
+# TYPO3 core (typo3/, vendor/, index.php), third-party extensions (typo3conf/ext),
+# translations (typo3conf/l10n), editor uploads/media in fileadmin and caches are ignored.
+/*
+!/.gitignore
+!/README.md
+!/.htaccess
+!/db-typoscript/
+!/fileadmin/
+!/typo3conf/
+
+/fileadmin/*
+!/fileadmin/favicon.ico
+!/fileadmin/private/
+!/fileadmin/site/
+!/fileadmin/public/
+!/fileadmin/form_definitions/
+
+/typo3conf/*
+!/typo3conf/sites/
+!/typo3conf/PackageStates.php
+# LocalConfiguration.php holds the encryption key, install tool hash and DB access: never commit it.

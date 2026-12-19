@@ -1,0 +1,3 @@
+page.includeCSS.file1   =  fileadmin/site/css/layout.css
+page.includeCSS.file2   =  fileadmin/site/css/tt_news_1813.css
+page.includeCSS.file2   =  fileadmin/site/css/ext_srlanguagemenu.css

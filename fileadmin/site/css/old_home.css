@@ -1,0 +1,351 @@
+/* 
+Stylesheet Name: leipzig 1813
+Description: www.???.de 
+Author: emagio 
+Author Uri: http://www.emagio.de
+Start: 19.07.12
+Letzte Aenderung: 19.07.12
+*/
+
+/* Farbschema
+--------------------------------------------------------------------------------------- */
+
+/*
+hellbraun (Navigation Hintergrund, Rahmen): #e3c092
+rotbraun:                                   #83412c
+braun:                                  #7e6b5d
+beige:                                      #f1dfc8
+graublau                                    #ccd4d9
+
+Farbton (Element): #xxxxxx
+*/
+
+/* Reset Reloaded, Eric Meyer, http://meyerweb.com/eric/thoughts/2007/05/01/reset-reloaded/ ------------------------- */
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, font, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    font-weight: inherit;
+    font-style: inherit;
+    font-size: 100%;
+    font-family: inherit;
+    vertical-align: baseline;
+    background-repeat: no-repeat;
+}
+/* remember to define focus styles! */
+:focus {
+    outline: 0;
+}
+body {
+    line-height: 1;
+    color: black;
+    background: white;
+}
+ol, ul {
+    list-style: none;
+}
+/* tables still need 'cellspacing="0"' in the markup */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+caption, th, td {
+    text-align: left;
+    font-weight: normal;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+    content: "";
+}
+blockquote, q {
+    quotes: "" "";
+}
+
+
+/* Globals und Typo --------------------------------------------------------------------------------------- */
+
+html {
+    /*background: url("../img/layout/stripe_grey_4x4.png") top left repeat;*/
+}
+
+body {
+    font-size: 75%;
+    font-family: Verdana, Arial, sans-serif;
+    background: #ccd4d9;
+}
+
+html>body {
+    font-size: 11px;
+}
+
+a:link {
+    color: #83412c;
+    text-decoration: none;
+}
+
+a:visited {
+    color: #83412c;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+hr {
+    border:none;
+    border-bottom: 1px solid #a1988c;
+    background:transparent;
+    color:transparent;
+    margin: 10px 0px 15px 0px;
+}
+
+/*
+ * GLOBAL CLASSES 
+*******************************************************************************/
+.clear {clear:both;}
+.grey{background: #ccd4d9;}
+.beige{background: #e3c092;}
+.brown {background: #7e6b5d;}
+
+ul {margin:0;padding:0;}
+ul li {margin-bottom: 5px;}
+
+/* Vertikaler Rhythmus basierend auf 12px Basisgr��e f�r den Flie�text --------------------------------------------------------------------------------------- */
+p {
+    font-size: 1em;
+    margin-top: 1.5em;
+    margin-bottom: 1.5em;
+    line-height: 1.3em;
+    color: #333;
+    font-weight: normal;  
+    text-align: justify;
+}
+
+h1 {
+    font-size: 18pt;
+    margin-top: 0.9em;
+    margin-bottom: 0.9em;
+    padding-bottom:5px;
+    color:#333;
+    text-transform: uppercase;
+}
+
+h2 {
+    font-size: 16pt;
+    margin-top: 1em;
+    margin-bottom: 1em;
+    color:#333;
+}
+
+h3 {
+    font-size: 12pt;
+    margin-top: 1.13em;
+    margin-bottom: 1.13em;
+    color:#333;
+}
+
+h4 {
+    font-size: 9pt; 
+    margin-top: 1.29em;
+    margin-bottom: 1.29em;
+    color:#333;
+}
+
+/* Bilder und verlinkte Bilder ohne Rahmen --------------------------------------------------------------------------------------- */
+img, a img {
+    border: 0;
+}
+
+/* Links- bzw. Rechtsausrichtung f�r Elemente --------------------------------------------------------------------------------------- */
+.left {
+    float: left;
+    margin: 0 0.5em 0.5em 0;
+}
+
+.right {
+    float: right;
+    margin: 0 0 0.5em 0.5em;
+}
+
+/* Layoutelemente
+Verwenden Sie overflow: hidden; um n�tige Foats aufzul�sen.
+--------------------------------------------------------------------------------------- */
+#fixed_bg {
+    z-index: 1;
+    position: fixed;
+    left: 50%;
+    top: 150px;
+    width: 2952px;
+    margin-left: -1476px;
+    height: 546px;
+    background: url("../img/layout/karte_schlachtfeld_bg.jpg");
+  opacity:0.5;
+}
+
+#wrapper {
+    margin:auto;
+    position: relative;
+    z-index: 10;
+    width: 910px;
+    padding: 20px 40px 20px 40px;
+    box-shadow: 0px 0px 8px #333;
+    background: #ccd4d9;
+}
+
+#header {
+    height: 130px;
+}
+
+#header #logo{
+    width: 428px;
+    height: 113px;
+    float: left;
+    background: url("../img/layout/header_logos.png") repeat-x;
+}
+
+/* NAVIGATION 
+-------------------------------------------------------------------------------------------*/
+#navigation, #small-nav {float:right;}
+#navigation ul, #small-nav ul {list-style-type:none;float:right;}
+
+#navigation {height: 50px;width: 470px;}
+#navigation ul li {position:relative;float:left;border-right:2px solid #333;padding:5px 8px;}
+#navigation ul li:first-child {border-left: 2px solid #333;}
+#navigation ul li a {font-size: 12px;color: #333;font-weight:bold;text-transform: uppercase;}
+#navigation ul li:hover a,#navigation ul li:focus a, #navigation ul li.active a {color: #fff;text-decoration:none;}
+#navigation ul li:hover,#navigation ul li:focus, #navigation ul li.active  {background: #83412c;}
+
+/* subnavi */
+#navigation ul li ul.subnav {display:none;position: absolute; top: 19px; left: -7px;}
+#navigation ul li:hover ul.subnav {display:block;}
+#navigation ul li ul.subnav li {
+    margin:0;
+    padding:5px;
+    border-right: none; border-left: none;
+    border-bottom: 1px solid #83412c;
+    float:none;
+    position: relative; 
+    display:block; 
+    top:4px; left:5px;
+    min-width: 120px;
+    background: #f1dfc8;;
+}
+
+#navigation ul li ul.subnav li:last-child {border-bottom: none;}
+#navigation ul li ul.subnav li:hover {background: #83412c;}
+#navigation ul li ul.subnav li:hover a {color: #fff;}
+#navigation ul li ul.subnav li a {font-size: 10px;font-weight:normal;color: #333; text-transform: uppercase;}
+
+#small-nav {height: 50px;width: 400px;margin-top: 20px;}
+#small-nav ul li{float:left; margin-left: 5px;}
+#small-nav ul li a {font-size: 12px;color: #333;padding:5px 10px;}
+#small-nav ul li a:last-child {padding-right:0;}
+
+#small-nav .kontakt {font-weight:bold;text-transform: uppercase;}
+
+/* CONTENT 
+-------------------------------------------------------------------------------------------*/
+body.brown #wrapper #top-image {height: 300px;border-top: 2px solid #83412c;overflow:hidden;}
+body.beige #wrapper #top-image {height: 230px;border-top: 2px solid #83412c;overflow:hidden;}
+#top-image img {width: 910px;}
+
+#content {
+    width: 870px;
+    min-height: 200px;
+    padding: 0 20px 40px 20px;
+    background: #fff;  
+    border-bottom: 2px solid #83412c;
+    border-top: 2px solid #a1a1a1;
+}
+
+#content-left {width: 370px;min-height:100px;float:left; padding-top: 75px;}
+#content-left ul {float:right;margin-right: 155px;}
+#content-left ul li {text-align:right;}
+#content-left ul li a {color: #333; font-size: 10pt; text-transform: uppercase;font-weight:bold;}
+#content-right {width: 500px;min-height:100px;float:left;}
+
+#subcontent, #boxes {clear:left;}
+#boxes h3, #subcontent h3 {font-size: 10pt;}
+
+#subcontent img {border-bottom: 2px solid #a1a1a1;border-top: 2px solid #83412c;height:190px;}
+#subcontent h3 {text-transform: uppercase;color: #333;font-weight: bold;}
+#subcontent h4 {text-transform: uppercase;margin-bottom:5px;}
+#subcontent a {color: #333;}
+#subcontent li {margin-bottom: 5px;}
+#subcontent #image-area {margin-top: 20px;background: #a1988c;}
+
+.content-row-left, .content-row-right, .content-row-middle{float:left;min-height: 100px;width: 280px;} 
+.content-row-middle {margin: 0 35px 0 35px;}
+
+.content-box {width:100%;min-height:300px;border-bottom: 2px solid #83412c;background:#fff;padding-bottom: 15px;}
+.content-box h3 {background: #83412c;color: #fff;padding: 5px 20px;text-transform: uppercase;font-weight:bold;}
+.content-box h4 {margin: 0 0 10px 0;}
+.content-box img {float:left; margin:0 10px 10px 0;}
+.content-box .in-box-content {padding: 0 20px;margin-bottom: 20px;}
+.content-box .in-box-content:last-child {margin-bottom: 0px;}
+.content-box .in-box-content p {margin: 0 0 5px 0;}
+.content-box .in-box-content p.link-to-more {text-align: right;}
+.content-box .in-box-content button {float:right;}
+
+ul.no-headline {margin-top: 20px; }
+
+/* FOOTER 
+-------------------------------------------------------------------------------------------*/
+#footer {
+    clear:left;
+    height: 20px;
+    margin:auto;
+    background: #83412c;
+    width: 910px;
+    padding: 15px 40px 10px 40px;
+    box-shadow: 0px 1px 10px #333;
+}
+
+#socialmedia {float:left;}
+#socialmedia ul li {float:left;margin-right: 20px;}
+#socialmedia ul li img {width: 20px; height: 20px;}
+
+#footer-nav, #footer-nav ul {float:right;}
+#footer-nav ul li {float:left;border-right:2px solid #fff;padding:3px 8px;}
+#footer-nav ul li:first-child {border-left: 2px solid #fff;}
+#footer-nav ul li a {font-size: 12px;color: #fff;font-weight:bold;text-transform: uppercase;}
+#footer-nav ul li:hover a,#footer-nav ul li:focus a, #footer-nav ul li.active a {color: #83412c;text-decoration:none;}
+#footer-nav ul li:hover,#footer-nav ul li:focus, #footer-nav ul li.active  {background: #fff;}
+
+/* FORMULARE 
+-------------------------------------------------------------------------------------------*/
+
+input[type="text"],input[type="email"], textarea ,input[type="password"], select{
+    margin:0px;
+    background: #fff;
+    padding: 2px;
+    color: #333;
+    font-size:11px;
+}
+
+select {padding: 0px;}
+
+textarea {resize:none;}
+
+input[type="submit"], input[type="button"], input[type="reset"], .button-link, button {
+    color: #83412c;
+    font-weight:bold;
+    background: #f1dfc8;
+    border: 1px solid #a1988c;
+    padding: 3px 5px;
+}
+
+input[type="submit"]:hover,input[type="button"]:hover,input[type="reset"]:hover, .button-link:hover, button:hover {
+    cursor:pointer;
+    text-decoration:underline;
+}

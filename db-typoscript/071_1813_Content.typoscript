@@ -1,0 +1,436 @@
+# Exported from DB table sys_template (reference copy; the live value is in the database)
+# uid=71 pid=1 title='1813_Content' root=1 hidden=1
+
+# ---- constants ----
+
+
+# ---- setup ----
+<INCLUDE_TYPOSCRIPT: source="FILE:fileadmin/site/conf/meta.txt">
+<INCLUDE_TYPOSCRIPT: source="FILE:fileadmin/site/conf/js_inc.txt">
+<INCLUDE_TYPOSCRIPT: source="FILE:fileadmin/site/conf/css_inc.txt">
+<INCLUDE_TYPOSCRIPT: source="FILE:fileadmin/site/conf/lang.txt">
+page = PAGE
+page {
+  config.doctype = html_5
+  bodyTag >
+  bodyTagCObject = TEXT
+  bodyTagCObject.dataWrap = <body class="body-page-{TSFE:id}">
+  
+  10 = TEMPLATE
+  10 {
+    template = FILE
+    template.file = fileadmin/site/html/content.html
+    workOnSubpart = DOKUMENT
+    marks {
+      
+      CONTENTMAIN < styles.content.get
+      CONTENTLEFT < styles.content.getLeft
+      CONTENTRIGHT < styles.content.getRight
+      
+      # tt_news auf DEPESCHEN platzieren #
+      DEPESCHEN  = COA
+      DEPESCHEN  < plugin.tt_news
+      DEPESCHEN  {
+        code >
+        code = LATEST
+        catImageMode = 0
+        catTextMode = 1
+        latestLimit = 2
+        useSubCategories = 1
+        displaySubCategories = 1
+        categoryMode = 1
+        tt_news.latestLimit = 2
+        pid_list = 18
+        singlePid = 109
+        backPid = 76
+        archiveTypoLink.parameter = 110
+        # nur eine spezielle kategorie ausgeben-> hier DEPESCHEN #
+        categorySelection = 8 
+        # ——————— # EXT TT_NEWS # ——————— # HTML Template fur tt_news 
+        templateFile = fileadmin/site/html/tt_news_1813.html
+      }
+      
+      # tt_news auf PRESSEplatzieren #
+      PRESSE= COA
+      PRESSE< plugin.tt_news
+      PRESSE{
+        code >
+        code = LATEST
+        catImageMode = 0
+        catTextMode = 1
+        latestLimit = 2
+        useSubCategories = 1
+        displaySubCategories = 1
+        categoryMode = 1
+        tt_news.latestLimit = 2
+        pid_list = 18
+        singlePid = 136
+        backPid = 76
+        archiveTypoLink.parameter = 137
+        # nur eine spezielle kategorie ausgeben-> hier PRESSE #
+        categorySelection = 9
+        # ——————— # EXT TT_NEWS # ——————— # HTML Template fur tt_news 
+        templateFile = fileadmin/site/html/tt_news_1813.html
+      }
+       # tt_news auf RUNDUM1813 #
+      RUNDUM1813 = COA
+      RUNDUM1813 < plugin.tt_news
+      RUNDUM1813 {
+        code >
+        code = LATEST
+        catImageMode = 0
+        catTextMode = 1
+        latestLimit = 2
+        useSubCategories = 1
+        displaySubCategories = 1
+        categoryMode = 1
+        tt_news.latestLimit = 2
+        pid_list = 18
+        singlePid = 138
+        backPid = 76
+        archiveTypoLink.parameter = 139
+        # nur eine spezielle kategorie ausgeben-> hier RUND UM 1813#
+        categorySelection = 10 
+        # ——————— # EXT TT_NEWS # ——————— # HTML Template fur tt_news 
+        templateFile = fileadmin/site/html/tt_news_1813.html
+      }
+      
+      #CONTENTSLIDER = COA
+      #CONTENTSLIDER < plugin.tx_t3sjslidernews_pi1
+      #CONTENTSLIDER {
+      #}
+          
+      BACKPIC = COA
+      BACKPIC {
+         10 = TEXT
+         10.data = levelmedia:-1,slide
+         10.split {
+           token = ,
+           cObjNum = 1
+           1 {
+             10 = IMG_RESOURCE
+             10.file {
+               import.current = 1
+               import = uploads/media/
+               import.listNum = 0
+               // beispiel breite höhe
+               #maxW = 644
+               #maxH = 415
+             }
+             10.stdWrap.wrap = <img src="|" />
+           }
+         }
+      }
+      LANGNAVI < temp.langlink1
+      LANGNAVI = HMENU
+      LANGNAVI {
+        special =language
+        special.value = 0,1
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          #expAll = 1
+          #noBlur = 1
+          NO = 1
+          NO.wrapItemAndSub = <li>|</li>
+
+        }
+        1.CUR < .1.NO
+        1.CUR.wrapItemAndSub = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.wrapItemAndSub = <li class="active">|</li>
+      }
+      
+      HEADERNAVI = HMENU
+      HEADERNAVI {
+        special = directory
+        special.value = 73
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          expAll = 1
+          noBlur = 1
+          NO = 1
+          NO.wrapItemAndSub = <li>|</li>
+
+        }
+        1.CUR < .1.NO
+        1.CUR.wrapItemAndSub = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.wrapItemAndSub = <li class="active">|</li>
+        
+        2 = TMENU
+        2.wrap = <ul class="subnav">|</ul>
+        2 {
+          NO = 1
+          NO.wrapItemAndSub = <li>|</li>
+        }
+        2.CUR < .2.NO
+        2.CUR.wrapItemAndSub = <li>|</li>
+        2.ACT < .2.NO
+        2.ACT.wrapItemAndSub = <li>|</li>
+      }
+      
+      
+      
+      NAVIGATIONBOTTOM= HMENU
+      NAVIGATIONBOTTOM{
+        special = directory
+        special.value = 74
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      
+      MENU_COMMUNITY = HMENU
+      MENU_COMMUNITY {
+        special = directory
+        special.value = 75
+        1 = GMENU
+        1 {    
+        NO {
+          ATagParams = target="_blank"
+          format = png
+          XY=20,20
+          stdWrap.htmlSpecialChars = 1
+          4 = IMAGE
+          4.file {
+            import.field = media
+            import = uploads/media/
+            import.listNum = 0
+          }
+          }
+        }
+      }
+      ZONE1= HMENU
+      ZONE1{
+        special = directory
+        #special = rootline
+        #special.range = 1|0
+        special.value = 77
+        data = leveltitle : 1
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.wrapItemAndSub = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+          NO.altText = subtitle // title
+          NO.title = subtitle // title
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      ZONE2= HMENU
+      ZONE2{
+        special = directory
+        #special.value = 86
+        special.value = 78
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      ZONE3= HMENU
+      ZONE3{
+        special = directory
+        special.value = 151
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      ZONE4= HMENU
+      ZONE4{
+        special = directory
+        special.value = 88
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      ZONE5= HMENU
+      ZONE5{
+        special = directory
+        special.value = 89
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      ZONE6= HMENU
+      ZONE6{
+        special = directory
+        special.value = 95
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li><h4>|</h4></li> |*| <li>|</li> |*| <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      PICBLOCKTITELPIC= HMENU
+      PICBLOCKTITELPIC{
+        special = list
+        special.value = 100
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      PICBLOCKTITELMOVIE= HMENU
+      PICBLOCKTITELMOVIE{
+        special = list
+        special.value = 102
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      PICBLOCKTITELTICKET= HMENU
+      PICBLOCKTITELTICKET{
+        special = list
+        special.value = 103
+        wrap = <ul>|</ul>
+        1 = TMENU
+        1 {
+          NO = 1
+          NO.linkWrap = <li>|</li>
+        }
+        1.CUR < .1.NO
+        
+        1.CUR.ATagParams = class="active"        
+        1.CUR.linkWrap = <li class="active">|</li>
+        1.ACT < .1.NO
+        1.ACT.linkWrap = <li class="active">|</li>
+      }
+      PICBLOCKPICPIC= HMENU
+      PICBLOCKPICPIC{
+        special = list
+        special.value = 105
+        1 = GMENU
+        1 {    
+        NO {
+          ATagParams = target="_blank"
+          format = png
+          XY=280,190
+          stdWrap.htmlSpecialChars = 1
+          4 = IMAGE
+          4.file {
+            import.field = media
+            import = uploads/media/
+            import.listNum = 0
+          }
+          }
+        }
+      }
+      PICBLOCKPICMOVIE= HMENU
+      PICBLOCKPICMOVIE{
+        special = list
+        special.value = 106
+        1 = GMENU
+        1 {    
+        NO {
+          ATagParams = target="_blank"
+          format = png
+          XY=280,190
+          stdWrap.htmlSpecialChars = 1
+          4 = IMAGE
+          4.file {
+            import.field = media
+            import = uploads/media/
+            import.listNum = 0
+          }
+          }
+        }
+      }
+      PICBLOCKPICTICKET= HMENU
+      PICBLOCKPICTICKET{
+        special = list
+        special.value = 107
+        1 = GMENU
+        1 {    
+        NO {
+          ATagParams = target="_blank"
+          format = png
+          XY=280,190
+          stdWrap.htmlSpecialChars = 1
+          4 = IMAGE
+          4.file {
+            import.field = media
+            import = uploads/media/
+            import.listNum = 0
+          }
+          }
+        }
+      }
+    }
+  }
+}
+<INCLUDE_TYPOSCRIPT: source="FILE:fileadmin/site/conf/login.txt">
