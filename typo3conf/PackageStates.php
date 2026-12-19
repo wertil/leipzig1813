@@ -44,9 +44,6 @@ return [
         'linkvalidator' => [
             'packagePath' => 'typo3/sysext/linkvalidator/',
         ],
-        'recordlist' => [
-            'packagePath' => 'typo3/sysext/recordlist/',
-        ],
         'backend' => [
             'packagePath' => 'typo3/sysext/backend/',
         ],
