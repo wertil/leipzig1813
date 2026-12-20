@@ -26,10 +26,10 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 
 | # | Question | Why it matters |
 |---|---|---|
-| 1 | Is the PHP version set **per domain** or for the **whole webspace**? | torhaus-doelitz (WordPress) is on the same webspace. If it is webspace-wide, switching to 8.4 also switches torhaus and the old TYPO3 10 (which cannot run on PHP 8) → the PHP switch and the domain switch must happen together, and torhaus must be checked on 8.4 first. |
-| 2 | Is PHP **8.4** offered? Which extensions/limits (intl, gd, zip, mbstring, pdo_mysql, fileinfo, `memory_limit` ≥ 256M, `max_execution_time` ≥ 240)? | TYPO3 13 requirements; the Install Tool's "Environment Status" shows it once uploaded. |
+| 1 | ~~Is the PHP version set per domain or for the whole webspace?~~ **Answered 2026-12-20: per domain.** | The leipzig1813 domains (`.com`, `.org`, `.eu`) and the IONOS default domain are on PHP 7.4 with paid "PHP Extended Support"; torhaus-doelitz.eu is already on PHP 8.5. So the PHP switch only affects the leipzig1813 domains and can be done together with the domain switch. Switching also ends the Extended Support fee. |
+| 2 | ~~Is PHP 8.4 offered?~~ **Yes (8.5 too).** Still open: extensions/limits (intl, gd, zip, mbstring, pdo_mysql, fileinfo, `memory_limit` ≥ 256M, `max_execution_time` ≥ 240). | TYPO3 13 supports PHP 8.2–8.5. Locally tested on 8.4 → use 8.4 (8.5 possible later after a local test). The Install Tool's "Environment Status" shows the extensions once uploaded. |
 | 3 | Is **SSH** available for the webspace user? | With SSH: upload one zip and unpack, copy fileadmin on the server, run `vendor/bin/typo3` commands. Without: everything via SFTP (vendor/ has ~16,500 files / 133 MB, fileadmin ~1 GB). |
-| 4 | Can a domain/subdomain **target folder** be set to `/lp13/public`? Can a test subdomain be created? | Web root must be `public/`; staging needs its own address. |
+| 4 | Can a domain/subdomain **target folder** be set to `/lp13/public`? Can a test subdomain be created? | Web root must be `public/`; staging needs its own address. Option: use the IONOS default domain (`s<number>.online.de`, already on this webspace) or `leipzig1813.org` as the staging address, if nobody uses it. |
 | 5 | Can a **second database** be created? | The new site gets its own DB; the old DB stays as fallback. |
 | 6 | Is **ImageMagick/GraphicsMagick** available, at which path? | Thumbnails for newly uploaded images. Current setting is `/usr/bin/`. |
 | 7 | Are the folders in the webspace root (`presse/`, `material/`, `images/`, `de/`, old zips) still used by anyone via leipzig1813.com URLs? | After the switch, the domain points to `/lp13/public`, so `leipzig1813.com/presse/…` would stop working. Only one old content link uses `/de/`. Keep, copy into `public/`, or redirect – decide per folder. `torhaus_doelitz/` is not affected as long as its own domain target is unchanged. |
@@ -87,8 +87,8 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
    - sys_template 73: static template `BootstrapClassesAndLayout` → `Powermail_Styling`.
 5. Import the final DB into the new database; clear caches (`vendor/bin/typo3 cache:flush` via SSH,
    or Install Tool → Maintenance → Flush caches).
-6. **Switch**: set the domain targets of `leipzig1813.com`, `www.` (and `.eu`) to `/lp13/public`;
-   PHP 8.4 for these domains. Remove the staging receiver override.
+6. **Switch**: set the domain targets of `leipzig1813.com`, `www.`, `.org` and `.eu` to `/lp13/public`;
+   PHP 8.4 for these domains (per-domain setting in the IONOS PHP overview). Remove the staging receiver override.
 7. Run the checklist (section 6) on the real domain. End the content freeze.
 
 ## 5. Rollback
