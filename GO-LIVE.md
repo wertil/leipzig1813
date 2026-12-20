@@ -27,17 +27,18 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 | # | Question | Why it matters |
 |---|---|---|
 | 1 | ~~Is the PHP version set per domain or for the whole webspace?~~ **Answered 2026-12-20: per domain.** | The leipzig1813 domains (`.com`, `.org`, `.eu`) and the IONOS default domain are on PHP 7.4 with paid "PHP Extended Support"; torhaus-doelitz.eu is already on PHP 8.5. So the PHP switch only affects the leipzig1813 domains and can be done together with the domain switch. Switching also ends the Extended Support fee. |
-| 2 | ~~Is PHP 8.4 offered?~~ **Yes (8.5 too).** Still open: extensions/limits (intl, gd, zip, mbstring, pdo_mysql, fileinfo, `memory_limit` ≥ 256M, `max_execution_time` ≥ 240). | TYPO3 13 supports PHP 8.2–8.5. Locally tested on 8.4 → use 8.4 (8.5 possible later after a local test). The Install Tool's "Environment Status" shows the extensions once uploaded. |
-| 3 | ~~Is SSH available?~~ **Yes** (answered 2026-12-20): the main webspace user has SFTP + SSH (IONOS Webhosting Premium). | Upload one zip and unpack it on the server, copy fileadmin on the server (`cp -a`), run `vendor/bin/typo3` commands and `mysqldump` there. |
+| 2 | ~~Is PHP 8.4 offered, with the needed extensions?~~ **Yes** (checked via SSH 2026-12-20): PHP 8.4.28 CLI has curl, exif, fileinfo, gd, intl, mbstring, mysqli, openssl, pdo_mysql, sodium, zip. Still to check after upload: the **web** PHP limits (`memory_limit` ≥ 256M, `max_execution_time` ≥ 240) in the Install Tool – CLI values are not representative. | TYPO3 13 supports PHP 8.2–8.5. Locally tested on 8.4 → use 8.4. Server CLI binary: `/usr/bin/php8.4-cli`. |
+| 3 | ~~Is SSH available?~~ **Yes** (answered 2026-12-20): the main webspace user has SFTP + SSH (IONOS Webhosting Premium). `mysqldump`, `mysql` and `unzip` exist; **Composer is not installed** → build `vendor/` locally and upload it (or upload `composer.phar` and run it with `php8.4-cli`). Webspace currently uses ~31 GB. | Upload one zip and unpack it on the server, copy fileadmin on the server (`cp -a`), run `vendor/bin/typo3` commands and `mysqldump` there. |
 | 4 | Can a domain/subdomain **target folder** be set to `/lp13/public`? Can a test subdomain be created? | Web root must be `public/`; staging needs its own address. Domain list (2026-12-20): `leipzig1813.com` and `leipzig1813.eu` have custom DNS (A record to the IONOS webspace IP); `leipzig1813.org` is only a redirect to https://www.leipzig1813.com/ (needs no change). Still to check: where the target folder of `.com`/`.eu` is set with custom DNS. Staging option: the IONOS default domain (`s<number>.online.de`) if nobody uses it. |
 | 5 | Can a **second database** be created? | The new site gets its own DB; the old DB stays as fallback. |
-| 6 | Is **ImageMagick/GraphicsMagick** available, at which path? | Thumbnails for newly uploaded images. Current setting is `/usr/bin/`. |
+| 6 | ~~Is ImageMagick available?~~ **Yes**: ImageMagick 7.1.1 (`/usr/bin/convert`, `/usr/bin/magick`). | Keep `GFX.processor = ImageMagick`, `processor_path = /usr/bin/`; check thumbnails in the Install Tool (Environment → Image processing) after upload. |
 | 7 | Are the folders in the webspace root (`presse/`, `material/`, `images/`, `de/`, old zips) still used by anyone via leipzig1813.com URLs? | After the switch, the domain points to `/lp13/public`, so `leipzig1813.com/presse/…` would stop working. Only one old content link uses `/de/`. Keep, copy into `public/`, or redirect – decide per folder. `torhaus_doelitz/` is not affected as long as its own domain target is unchanged. |
 
 ## 2. Prepare locally
 
-1. **Composer build for the server**: `composer install --no-dev --optimize-autoloader`
-   (set `"config": {"platform": {"php": "<live PHP version>"}}` in `composer.json` if live is not 8.4.x).
+1. **Composer build for the server**: `composer install --no-dev --optimize-autoloader` locally
+   (server: PHP 8.4.28, local: 8.4.29 – same minor version, so no `config.platform` needed). Zip the project
+   without `var/` and media, upload, `unzip` on the server.
    The build contains no absolute local paths, so it can be uploaded as-is.
 2. **Production settings** – a server copy of `config/system/settings.php` (not in git):
    - DB section → the new IONOS database (credentials from the control panel).
