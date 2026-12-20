@@ -1,6 +1,6 @@
 # Exported from DB table sys_template (reference copy; the live value is in the database)
 # uid=73 pid=1 title='1813 - Content ' root=1 hidden=0
-# include_static_file: EXT:fluid_styled_content/Configuration/TypoScript/Styling/,EXT:fluid_styled_content/Configuration/TypoScript/,EXT:indexed_search/Configuration/TypoScript,EXT:powermail/Configuration/TypoScript/Main,EXT:powermail/Configuration/TypoScript/BootstrapClassesAndLayout
+# include_static_file: EXT:fluid_styled_content/Configuration/TypoScript/Styling/,EXT:fluid_styled_content/Configuration/TypoScript/,EXT:indexed_search/Configuration/TypoScript,EXT:powermail/Configuration/TypoScript/Main,EXT:powermail/Configuration/TypoScript/Powermail_Styling
 
 # ---- constants ----
 styles.content.imgtext.maxW = 910

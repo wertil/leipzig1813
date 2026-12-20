@@ -1,32 +1,35 @@
 # leipzig1813.com – custom TYPO3 files
 
 Site-specific files of https://www.leipzig1813.com (live: TYPO3 10.4.3, PHP 7.4 on IONOS;
-local copy: TYPO3 12.4.45 on PHP 8.3),
-tracked as the baseline before the upgrade to TYPO3 13 / PHP 8.4.
+local copy: **TYPO3 13.4.42 LTS on PHP 8.4**, Composer install).
 
-Only custom files are in git. TYPO3 core (`typo3/`, `vendor/`, `index.php`), third-party
-extensions (`typo3conf/ext/`: powermail, toolbar_clear_processedfiles), translations,
-editor media in `fileadmin/` and caches are ignored – see `.gitignore`.
+Only the site's own files are in git. TYPO3 core and extensions (`vendor/`, installed by Composer from
+`composer.json`/`composer.lock`), generated files in `public/`, editor media in `public/fileadmin/`,
+caches/logs (`var/`) and secrets are ignored – see `.gitignore`.
 
 | Path | What |
 |---|---|
-| `fileadmin/private/` | Active FLUIDTEMPLATE (layouts, partials, templates), TypoScript (`typoscript/`), CSS, JS, layout images |
-| `fileadmin/site/` | Older template files still referenced by TypoScript (`conf/*.txt`, `html/`, icons) |
-| `fileadmin/public/`, `fileadmin/favicon.ico` | Images referenced from templates |
-| `fileadmin/form_definitions/` | Form framework forms |
-| `typo3conf/sites/1813/config.yaml` | Site configuration |
-| `typo3conf/PackageStates.php` | Active extensions |
-| `.htaccess` | 4 custom redirects + TYPO3 12 default rules (the redirects come from the 2020 local copy, not re-downloaded) |
+| `composer.json`, `composer.lock` | TYPO3 13 system extensions + powermail 13 (`composer install` rebuilds `vendor/` and `public/`) |
+| `public/fileadmin/private/` | Active FLUIDTEMPLATE (layouts, partials, templates), TypoScript (`typoscript/`), CSS, JS, layout images |
+| `public/fileadmin/site/` | Older template files still referenced by TypoScript (`conf/*.txt`, `html/`, icons) |
+| `public/fileadmin/public/`, `public/fileadmin/favicon.ico` | Images referenced from templates |
+| `public/fileadmin/form_definitions/` | Form framework forms |
+| `public/.htaccess` | 4 custom redirects + TYPO3 default rules (the redirects come from the 2020 local copy, not re-downloaded) |
+| `config/sites/1813/config.yaml` | Site configuration |
 | `db-typoscript/` | Export of the active `sys_template` records (TypoScript stored in the DB), reference only |
 
-`typo3conf/system/settings.php` (was `typo3conf/LocalConfiguration.php` before TYPO3 12) is **not** tracked: it contains the encryption key,
-install tool password hash and DB credentials.
+`config/system/settings.php` (DB access, encryption key, install tool hash) is **not** tracked.
 
 ## Local setup
 
-Runs locally at http://localhost:8083/ via `C:\xampp_7.3\leipzig-run-83\start-leipzig1813-php83.bat`
-(Apache 2.4 binaries of `C:\xampp` + PHP 8.3 in `C:\php-8.3`, MariaDB from `C:\xampp`, database `leipzig1813`).
-The PHP 7.3 setup on port 8073 (`C:\xampp_7.3\leipzig-run`) only works for TYPO3 10 and is no longer used.
+- Folder: `C:\xampp\htdocs\leipzig1813` (web root `public/`), database `leipzig1813` on the MariaDB of `C:\xampp`.
+- Runs at http://localhost:8084/ via `C:\xampp\leipzig-run\start-leipzig1813.bat`
+  (C:\xampp's Apache 2.4 + PHP 8.4 with its own config and `php.ini` in `C:\xampp\leipzig-run\`;
+  C:\xampp's own config is not touched).
+- CLI: `C:\xampp\php\php.exe -c C:/xampp/leipzig-run/php.ini vendor/bin/typo3 ...`
+- Composer: `C:\xampp\php\php.exe -c C:/xampp/leipzig-run/php.ini C:/xampp/leipzig-run/composer.phar install`
+- The earlier classic-mode copy (TYPO3 12) stays in `C:\xampp_7.3\htdocs\leipzig1813` as a fallback
+  (port 8083, PHP 8.3); it shares the database, which is now on the TYPO3 13 schema.
 
 ## Upgrade log
 
@@ -48,3 +51,16 @@ The PHP 7.3 setup on port 8073 (`C:\xampp_7.3\leipzig-run`) only works for TYPO3
   `typo3conf/system/settings.php`; DB compare (add/change only, removals still not applied); all wizards
   incl. powermail plugin → CType migration. The three GMENU footer image menus (`footerLeft/Middle/Right.ts`,
   commented out in `SubFooter.html`) rewritten as TMENU + FILES. `.htaccess` → TYPO3 12 default + redirects.
+- **12.4.45 → 13.4.42 LTS** (local, 2026-12-20, PHP 8.4.29, moved to `C:\xampp`): converted to a Composer
+  install (`public/` web root, `config/`, `var/`); tracked files moved with history (`fileadmin` →
+  `public/fileadmin`, `.htaccess` → `public/.htaccess`, `typo3conf/sites` → `config/sites`;
+  `PackageStates.php` dropped, not used with Composer). powermail 12.6.1 → 13.4.0. DB compare (add/change
+  only; removals still not applied); no upgrade wizards were pending. Fixes needed for v13:
+  - `config.baseURL` (the `<base href>` tag) no longer exists → `config.absRefPrefix = /` in `baseURL.ts`,
+    `includeCSS` path made absolute in `setup.ts`, three `<img>` paths in `SubFooter.html` made root-relative.
+  - DB: relative `src`/`href="fileadmin/…"` and `"uploads/…"` in `tt_content.bodytext` (87 rows) made
+    root-relative (`/fileadmin/…`). **Repeat this on the live DB when going live:**
+    `UPDATE tt_content SET bodytext = REPLACE(REPLACE(REPLACE(REPLACE(bodytext,'src="fileadmin/','src="/fileadmin/'),'src="uploads/','src="/uploads/'),'href="fileadmin/','href="/fileadmin/'),'href="uploads/','href="/uploads/');`
+  - powermail static template `BootstrapClassesAndLayout` (gone) → `Powermail_Styling` in sys_template 73.
+  Known pre-existing issue (also on live): 32 old RTE images point to `fileadmin/_migrated/RTE/` or
+  `uploads/RTEmagicC_*_01.*`, which no longer exist (files were moved to `fileadmin/uploads/rte/`).
