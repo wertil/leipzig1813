@@ -1,0 +1,117 @@
+# Go-live plan: leipzig1813.com on TYPO3 13 / PHP 8.4 (IONOS)
+
+Status 2026-12-20: the upgraded site (TYPO3 13.4.42 LTS, Composer, PHP 8.4) runs locally in
+`C:\xampp\htdocs\leipzig1813`. Live is still TYPO3 10.4.3 on PHP 7.4.33. This plan moves the
+local result to the IONOS webspace **next to** the old site, tests it on a staging address, and
+then switches the domain over. The old site and its database stay untouched, so switching back
+takes a minute.
+
+No credentials, hostnames or user names belong in this file (the repository is public).
+
+## Overview
+
+```
+ today                      staging                         go-live                 later
+ ─────                      ───────                         ───────                 ─────
+ domain ──> /  (TYPO3 10)   domain ──> /  (TYPO3 10)        domain ──> /lp13/public  remove old site
+            old DB                     old DB                         new DB         after ~4 weeks
+                            test subdomain ──> /lp13/public
+                                       new DB (copy)
+```
+
+`/lp13/` stands for a new folder on the webspace (any name). Its `public/` subfolder becomes the
+web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
+
+## 1. Clarify first (IONOS control panel / support)
+
+| # | Question | Why it matters |
+|---|---|---|
+| 1 | Is the PHP version set **per domain** or for the **whole webspace**? | torhaus-doelitz (WordPress) is on the same webspace. If it is webspace-wide, switching to 8.4 also switches torhaus and the old TYPO3 10 (which cannot run on PHP 8) → the PHP switch and the domain switch must happen together, and torhaus must be checked on 8.4 first. |
+| 2 | Is PHP **8.4** offered? Which extensions/limits (intl, gd, zip, mbstring, pdo_mysql, fileinfo, `memory_limit` ≥ 256M, `max_execution_time` ≥ 240)? | TYPO3 13 requirements; the Install Tool's "Environment Status" shows it once uploaded. |
+| 3 | Is **SSH** available for the webspace user? | With SSH: upload one zip and unpack, copy fileadmin on the server, run `vendor/bin/typo3` commands. Without: everything via SFTP (vendor/ has ~14,000 files, fileadmin ~1 GB). |
+| 4 | Can a domain/subdomain **target folder** be set to `/lp13/public`? Can a test subdomain be created? | Web root must be `public/`; staging needs its own address. |
+| 5 | Can a **second database** be created? | The new site gets its own DB; the old DB stays as fallback. |
+| 6 | Is **ImageMagick/GraphicsMagick** available, at which path? | Thumbnails for newly uploaded images. Current setting is `/usr/bin/`. |
+| 7 | Are the folders in the webspace root (`presse/`, `material/`, `images/`, `de/`, old zips) still used by anyone via leipzig1813.com URLs? | After the switch, the domain points to `/lp13/public`, so `leipzig1813.com/presse/…` would stop working. Only one old content link uses `/de/`. Keep, copy into `public/`, or redirect – decide per folder. `torhaus_doelitz/` is not affected as long as its own domain target is unchanged. |
+
+## 2. Prepare locally
+
+1. **Composer build for the server**: `composer install --no-dev --optimize-autoloader`
+   (set `"config": {"platform": {"php": "<live PHP version>"}}` in `composer.json` if live is not 8.4.x).
+   The build contains no absolute local paths, so it can be uploaded as-is.
+2. **Production settings** – a server copy of `config/system/settings.php` (not in git):
+   - DB section → the new IONOS database (credentials from the control panel).
+   - `SYS.trustedHostsPattern` → `(www\.)?leipzig1813\.(com|eu)` (now `.*`), plus the staging host while testing.
+   - Keep `SYS.encryptionKey` and the Install Tool password hash as they are.
+   - `MAIL` (IONOS SMTP) stays; `GFX.processor_path` per answer 6.
+3. **`.htaccess`**: download the live `.htaccess` with FileZilla and compare with `public/.htaccess`;
+   carry over any redirects added on the server since 2020.
+4. **Decide the "Depeschen" pages** (`/besucherinformation/depeschen/archiv`, `…/depeschen-ansicht`):
+   they already fail on live (tt_news no longer installed). Hide them or replace with a normal page.
+5. Optional: disable the inactive scheduler task "File Abstraction" (has not run since 2020, no cron).
+
+## 3. Staging on IONOS
+
+1. Create folder `/lp13/` and upload: `composer.json/lock`, `vendor/`, `config/` (incl. the server
+   `settings.php`), `public/` (incl. `_assets/`, `index.php`, `.htaccess`, `typo3temp/` empty) and an empty `var/`.
+2. **fileadmin** (1 GB) and **uploads/**: with SSH, copy on the server from the old site
+   (`cp -a`); without SSH, upload from the local copy (identical to the server state of 2026-12-19).
+   Then upload only files that changed on the server since 2026-12-19 (FileZilla: compare by date).
+3. **Database**: create the new DB, import a dump of the local upgraded DB
+   (`mysqldump --default-character-set=utf8mb4 leipzig1813`).
+4. Point the test subdomain to `/lp13/public`, set PHP 8.4 for it (if per-domain), add its host
+   to `trustedHostsPattern`.
+5. Test (checklist in section 6). For the contact form, first redirect all form mails to yourself,
+   so no test mail reaches the association:
+   `plugin.tx_powermail.settings.setup.receiver.overwrite.email = <your address>` (staging only,
+   remove afterwards).
+6. Install Tool → Environment Status: everything green (PHP extensions, ImageMagick, folders writable).
+
+## 4. Go-live day (about 1–2 hours)
+
+1. **Content freeze**: tell editors not to change content (last content change was 2026-10-20,
+   so this is easy).
+2. **Fresh live DB dump** (IONOS: phpMyAdmin export, or `mysqldump` via SSH). Keep it as the
+   rollback backup.
+3. **Bring over what changed since the local copy** (backup of 2026-12-19):
+   - Compare `max(tstamp)` of `pages`, `tt_content`, `sys_file`, `be_users`, `fe_users` in the
+     fresh dump with the local DB. If nothing changed: only copy the new **powermail mails**
+     (`tx_powermail_domain_model_mail` and `…_answer` rows created after 2026-12-17 04:01) into
+     the new DB.
+   - If content did change: re-run the local upgrade chain on the fresh dump (10.4.37 → 11.5 → 12.4
+     → 13.4: schema compare + upgrade wizards at each step, cores are kept in the backup folders),
+     then the SQL fixes below. Allow ~1 extra hour.
+4. **SQL fixes** (already applied locally; only needed if the DB was re-migrated in step 3):
+   - root-relative content paths: the `UPDATE tt_content …` in `README.md`,
+   - `db-fixes/2026-12-20-repair-rte-image-paths.sql`,
+   - sys_template 73: static template `BootstrapClassesAndLayout` → `Powermail_Styling`.
+5. Import the final DB into the new database; clear caches (`vendor/bin/typo3 cache:flush` via SSH,
+   or Install Tool → Maintenance → Flush caches).
+6. **Switch**: set the domain targets of `leipzig1813.com`, `www.` (and `.eu`) to `/lp13/public`;
+   PHP 8.4 for these domains. Remove the staging receiver override.
+7. Run the checklist (section 6) on the real domain. End the content freeze.
+
+## 5. Rollback
+
+Set the domain targets back to `/` (and PHP back to 7.4 if it was changed). The old files and the
+old database were not touched. Contact-form mails received on the new site in between are in the
+new DB and can be copied back if needed.
+
+## 6. Test checklist (staging and after the switch)
+
+- [ ] Homepage and all main menu pages load (69 internal links), no "Oops, an error occurred".
+- [ ] Images load (1,635 on 114 visible pages locally); new image upload creates a thumbnail.
+- [ ] Stylesheet loads on subpages (e.g. `/verband/kontakt`).
+- [ ] Contact form `/verband/kontakt`: submit, mail arrives (staging: to your own address), entry in backend.
+- [ ] Backend login, page module, list module, file list, editing and saving a content element.
+- [ ] Redirects from `.htaccess` still work; `http://` → `https://`, `.eu` and non-www variants.
+- [ ] Install Tool reachable only with password; Environment Status green.
+- [ ] Old non-TYPO3 URLs that must keep working (per answer 7).
+
+## 7. After go-live
+
+- After ~2 weeks without problems: apply TYPO3's remaining "remove" schema changes
+  (Install Tool → Analyze Database Structure: rename/drop obsolete fields and tables).
+- Optional: convert the 13 remaining latin1 tables to utf8mb4.
+- After ~4 weeks: archive the old site folder and old DB (download, then delete on the server).
+- Keep TYPO3 13 updated (patch releases); free support until 31 Dec 2027, then plan TYPO3 14.
