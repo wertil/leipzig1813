@@ -17,6 +17,7 @@ caches/logs (`var/`) and secrets are ignored – see `.gitignore`.
 | `public/.htaccess` | 4 custom redirects + TYPO3 default rules (the redirects come from the 2020 local copy, not re-downloaded) |
 | `config/sites/1813/config.yaml` | Site configuration |
 | `db-typoscript/` | Export of the active `sys_template` records (TypoScript stored in the DB), reference only |
+| `db-fixes/` | SQL content fixes made locally that must also run on the live DB when going live |
 
 `config/system/settings.php` (DB access, encryption key, install tool hash) is **not** tracked.
 
@@ -62,5 +63,10 @@ caches/logs (`var/`) and secrets are ignored – see `.gitignore`.
     root-relative (`/fileadmin/…`). **Repeat this on the live DB when going live:**
     `UPDATE tt_content SET bodytext = REPLACE(REPLACE(REPLACE(REPLACE(bodytext,'src="fileadmin/','src="/fileadmin/'),'src="uploads/','src="/uploads/'),'href="fileadmin/','href="/fileadmin/'),'href="uploads/','href="/uploads/');`
   - powermail static template `BootstrapClassesAndLayout` (gone) → `Powermail_Styling` in sys_template 73.
-  Known pre-existing issue (also on live): 32 old RTE images point to `fileadmin/_migrated/RTE/` or
-  `uploads/RTEmagicC_*_01.*`, which no longer exist (files were moved to `fileadmin/uploads/rte/`).
+- **Old content images repaired** (local, 2026-12-20): 59 image paths in 32 content elements pointed to files
+  that no longer exist (also broken on live): `fileadmin/_migrated/RTE/…` (moved to `fileadmin/uploads/rte/`)
+  and RTEmagic `…_01`/`_02` copies (same image without suffix exists). Fixed by
+  `db-fixes/2026-12-20-repair-rte-image-paths.sql` (run on the live DB after the root-relative path SQL above).
+  Checked: all 1,635 images on the 114 visible content pages load.
+  Still broken, also on live: the tt_news "Depeschen" pages (`/besucherinformation/depeschen/archiv`,
+  `…/depeschen-ansicht`, HTTP 500) – tt_news is not installed.
