@@ -1,6 +1,11 @@
 # Go-live plan: leipzig1813.com on TYPO3 13 / PHP 8.4 (IONOS)
 
-Status 2026-12-20: the upgraded site (TYPO3 13.4.42 LTS, Composer, PHP 8.4) runs locally in
+**LIVE since 2026-12-20**: `leipzig1813.com` targets `/lp13/public` on PHP 8.4 (staging was skipped; the
+test subdomain was not ready). Checked after the switch: 114 visible pages OK, all 1,721 images/CSS/file links
+load (44 via a `Presse`→`presse` redirect), backend login page, old redirects. Rollback still possible
+(target `/`, PHP 7.4) as long as the old files in the webspace root and the old DB exist.
+
+Original status 2026-12-20: the upgraded site (TYPO3 13.4.42 LTS, Composer, PHP 8.4) runs locally in
 `C:\xampp\htdocs\leipzig1813`. Live is still TYPO3 10.4.3 on PHP 7.4.33. This plan moves the
 local result to the IONOS webspace **next to** the old site, tests it on a staging address, and
 then switches the domain over. The old site and its database stay untouched, so switching back
@@ -29,7 +34,7 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 | 1 | ~~Is the PHP version set per domain or for the whole webspace?~~ **Answered 2026-12-20: per domain.** | The leipzig1813 domains (`.com`, `.org`, `.eu`) and the IONOS default domain are on PHP 7.4 with paid "PHP Extended Support"; torhaus-doelitz.eu is already on PHP 8.5. So the PHP switch only affects the leipzig1813 domains and can be done together with the domain switch. Switching also ends the Extended Support fee. |
 | 2 | ~~Is PHP 8.4 offered, with the needed extensions?~~ **Yes** (checked via SSH 2026-12-20): PHP 8.4.28 CLI has curl, exif, fileinfo, gd, intl, mbstring, mysqli, openssl, pdo_mysql, sodium, zip. Still to check after upload: the **web** PHP limits (`memory_limit` ≥ 256M, `max_execution_time` ≥ 240) in the Install Tool – CLI values are not representative. | TYPO3 13 supports PHP 8.2–8.5. Locally tested on 8.4 → use 8.4. Server CLI binary: `/usr/bin/php8.4-cli`. |
 | 3 | ~~Is SSH available?~~ **Yes** (answered 2026-12-20): the main webspace user has SFTP + SSH (IONOS Webhosting Premium). `mysqldump`, `mysql` and `unzip` exist; **Composer is not installed** → build `vendor/` locally and upload it (or upload `composer.phar` and run it with `php8.4-cli`). Webspace currently uses ~31 GB. | Upload one zip and unpack it on the server, copy fileadmin on the server (`cp -a`), run `vendor/bin/typo3` commands and `mysqldump` there. |
-| 4 | ~~Can the domain target folder be set?~~ **Yes** (answered 2026-12-20): IONOS → Domains → domain → target folder picker. `leipzig1813.com` currently targets the webspace root `/`; `torhaus-doelitz.eu` targets `/torhaus_doelitz`. `leipzig1813.org` is only a redirect to https://www.leipzig1813.com/ (needs no change). | Web root must be `public/` → set the target to `/lp13/public`. Staging: point the IONOS default domain (`s<number>.online.de`, if nobody uses it) or a new subdomain to `/lp13/public`. Moving `.com` away from `/` does not affect torhaus, which has its own target folder. |
+| 4 | ~~Can the domain target folder be set?~~ **Yes** (answered 2026-12-20): IONOS → Domains → domain → target folder picker. `leipzig1813.com` currently targets the webspace root `/`; `torhaus-doelitz.eu` targets `/torhaus_doelitz`. Correction: `leipzig1813.eu` is the redirect to https://www.leipzig1813.com/; `leipzig1813.org` has its own DNS entry and answered HTTP 500 after the switch → set it to a redirect as well. | Web root must be `public/` → set the target to `/lp13/public`. Staging: point the IONOS default domain (`s<number>.online.de`, if nobody uses it) or a new subdomain to `/lp13/public`. Moving `.com` away from `/` does not affect torhaus, which has its own target folder. |
 | 5 | ~~Can a second database be created?~~ **Yes** (answered 2026-12-20). | The new site gets its own DB; the old DB stays untouched as the rollback. |
 | 6 | ~~Is ImageMagick available?~~ **Yes**: ImageMagick 7.1.1 (`/usr/bin/convert`, `/usr/bin/magick`). | Keep `GFX.processor = ImageMagick`, `processor_path = /usr/bin/`; check thumbnails in the Install Tool (Environment → Image processing) after upload. |
 | 7 | ~~Are the old root folders (`presse/`, `material/`, `images/`, `de/`) still needed?~~ **Decided 2026-12-20: keep them reachable** → copy them into the new `public/` (section 3, step 2). | No name clash with `public/` (`_assets`, `fileadmin`, `typo3`, `typo3temp`, `uploads`, `index.php`); the `.htaccess` serves existing files directly. They are not in the local copy and not in git – they are copied on the server only. Check for `.php` files in them first: old scripts may fail on PHP 8.4. |
@@ -78,7 +83,8 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
    `php8.4-cli composer.phar dump-autoload -o --no-dev`
 5. Media from the old site (originals stay; `-n` keeps the newer TypoScript/templates from the zip):
    `cp -an ~/fileadmin/. public/fileadmin/ && cp -a ~/uploads public/`
-6. Old root folders: `find ~/presse ~/material ~/images ~/de -name '*.php' | head` (PHP scripts
+6. Old root folders (done as **relative symlinks** instead of copies, because `presse` is 19 GB and `material` 6.6 GB:
+   `ln -s ../../presse public/presse` etc. → the folders in the webspace root must stay). Was: `find ~/presse ~/material ~/images ~/de -name '*.php' | head` (PHP scripts
    there may fail on 8.4), then `cp -a ~/presse ~/material ~/images ~/de public/`.
 7. Import the DB: `mysql -h <host> -u <user> -p <dbname> < ~/deploy-private/leipzig1813-typo3-13.sql`,
    then `php8.4-cli vendor/bin/typo3 cache:flush`.
