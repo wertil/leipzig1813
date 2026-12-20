@@ -36,11 +36,11 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 
 ## 2. Prepare locally
 
-1. **Composer build for the server**: `composer install --no-dev --optimize-autoloader` locally
+1. **Done 2026-12-20** (package in section 3). **Composer build for the server**: `composer install --no-dev --optimize-autoloader` locally
    (server: PHP 8.4.28, local: 8.4.29 – same minor version, so no `config.platform` needed). Zip the project
    without `var/` and media, upload, `unzip` on the server.
    The build contains no absolute local paths, so it can be uploaded as-is.
-2. **Production settings** – a server copy of `config/system/settings.php` (not in git):
+2. **Done 2026-12-20** (placeholders for DB and staging host). **Production settings** – a server copy of `config/system/settings.php` (not in git):
    - DB section → the new IONOS database (credentials from the control panel).
    - `SYS.trustedHostsPattern` → `(www\.)?leipzig1813\.(com|eu)` (now `.*`), plus the staging host while testing.
    - Keep `SYS.encryptionKey` and the Install Tool password hash as they are.
@@ -53,23 +53,43 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 
 ## 3. Staging on IONOS
 
-1. Create folder `/lp13/` and upload: `composer.json/lock`, `vendor/`, `config/` (incl. the server
-   `settings.php`), `public/` (incl. `_assets/`, `index.php`, `.htaccess`, `typo3temp/` empty) and an empty `var/`.
-2. **Old root folders**: on the server, check for PHP scripts, then copy (originals stay in place):
-   `find ~/presse ~/material ~/images ~/de -name '*.php' | head` and
-   `cp -a ~/presse ~/material ~/images ~/de ~/lp13/public/`. Test a few old URLs on the staging address.
-3. **fileadmin** (1 GB) and **uploads/**: with SSH, copy on the server from the old site
-   (`cp -a`); without SSH, upload from the local copy (identical to the server state of 2026-12-19).
-   Then upload only files that changed on the server since 2026-12-19 (FileZilla: compare by date).
-4. **Database**: create the new DB, import a dump of the local upgraded DB
-   (`mysqldump --default-character-set=utf8mb4 leipzig1813`).
-5. Point the test subdomain to `/lp13/public`, set PHP 8.4 for it (if per-domain), add its host
-   to `trustedHostsPattern`.
-6. Test (checklist in section 6). For the contact form, first redirect all form mails to yourself,
-   so no test mail reaches the association:
-   `plugin.tx_powermail.settings.setup.receiver.overwrite.email = <your address>` (staging only,
-   remove afterwards).
-7. Install Tool → Environment Status: everything green (PHP extensions, ImageMagick, folders writable).
+**Package** (built 2026-12-20, local only, contains secrets → never in git):
+`C:\xampp\leipzig-run\deploy\`
+- `lp13.zip` (49 MB): the site from git + `vendor/` (no dev packages exist) + `composer.phar` +
+  `config/system/settings.php` for the server (DB values and staging host are placeholders) +
+  `lp13/.htaccess`, which blocks `https://www.leipzig1813.com/lp13/…` while the old site still
+  serves the webspace root. No fileadmin media, no `uploads/`, no `_assets` (built on the server).
+- `leipzig1813-typo3-13.sql` (41 MB): dump of the upgraded local DB (caches flushed, MariaDB-only
+  first line removed). Contains personal data (form mails, user hashes).
+- Tested locally: unpacked, `dump-autoload` publishes the 30 asset folders, `site:list` and
+  `upgrade:list` (no wizards) work.
+
+**Steps** (SSH as the main webspace user; `~` is the webspace root = the live docroot!):
+
+1. Create a private upload folder that the web never serves, then upload the two files into it
+   with FileZilla:
+   `mkdir ~/deploy-private && echo "Require all denied" > ~/deploy-private/.htaccess`
+2. Unpack: `cd ~ && unzip -q deploy-private/lp13.zip && cd lp13`
+   Check: `https://www.leipzig1813.com/lp13/composer.json` must return 404.
+3. Create the new DB in IONOS. Fill in `config/system/settings.php` (`nano`): the four
+   `DB_…_FROM_IONOS` values, and replace `STAGING_HOST` in `trustedHostsPattern` with the
+   staging host name (dots as `\\.`).
+4. Build autoloader and assets for the server paths:
+   `php8.4-cli composer.phar dump-autoload -o --no-dev`
+5. Media from the old site (originals stay; `-n` keeps the newer TypoScript/templates from the zip):
+   `cp -an ~/fileadmin/. public/fileadmin/ && cp -a ~/uploads public/`
+6. Old root folders: `find ~/presse ~/material ~/images ~/de -name '*.php' | head` (PHP scripts
+   there may fail on 8.4), then `cp -a ~/presse ~/material ~/images ~/de public/`.
+7. Import the DB: `mysql -h <host> -u <user> -p <dbname> < ~/deploy-private/leipzig1813-typo3-13.sql`,
+   then `php8.4-cli vendor/bin/typo3 cache:flush`.
+8. IONOS: point the staging domain (IONOS default domain or a new subdomain) to `/lp13/public`,
+   PHP 8.4.
+9. Before testing the contact form, redirect its mails to yourself (backend → Template → page
+   with the form → Setup:
+   `plugin.tx_powermail.settings.setup.receiver.overwrite.email = <your address>`; remove before go-live).
+10. Test (checklist in section 6), Install Tool → Environment Status green (PHP limits for the web,
+    ImageMagick, writable folders).
+11. Delete `~/deploy-private/` contents after the import (`lp13.zip` and the dump contain secrets).
 
 ## 4. Go-live day (about 1–2 hours)
 
