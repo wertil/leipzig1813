@@ -32,7 +32,7 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 | 4 | ~~Can the domain target folder be set?~~ **Yes** (answered 2026-12-20): IONOS → Domains → domain → target folder picker. `leipzig1813.com` currently targets the webspace root `/`; `torhaus-doelitz.eu` targets `/torhaus_doelitz`. `leipzig1813.org` is only a redirect to https://www.leipzig1813.com/ (needs no change). | Web root must be `public/` → set the target to `/lp13/public`. Staging: point the IONOS default domain (`s<number>.online.de`, if nobody uses it) or a new subdomain to `/lp13/public`. Moving `.com` away from `/` does not affect torhaus, which has its own target folder. |
 | 5 | ~~Can a second database be created?~~ **Yes** (answered 2026-12-20). | The new site gets its own DB; the old DB stays untouched as the rollback. |
 | 6 | ~~Is ImageMagick available?~~ **Yes**: ImageMagick 7.1.1 (`/usr/bin/convert`, `/usr/bin/magick`). | Keep `GFX.processor = ImageMagick`, `processor_path = /usr/bin/`; check thumbnails in the Install Tool (Environment → Image processing) after upload. |
-| 7 | Are the folders in the webspace root (`presse/`, `material/`, `images/`, `de/`, old zips) still used by anyone via leipzig1813.com URLs? | After the switch, the domain points to `/lp13/public`, so `leipzig1813.com/presse/…` would stop working. Only one old content link uses `/de/`. Keep, copy into `public/`, or redirect – decide per folder. `torhaus_doelitz/` is not affected as long as its own domain target is unchanged. |
+| 7 | ~~Are the old root folders (`presse/`, `material/`, `images/`, `de/`) still needed?~~ **Decided 2026-12-20: keep them reachable** → copy them into the new `public/` (section 3, step 2). | No name clash with `public/` (`_assets`, `fileadmin`, `typo3`, `typo3temp`, `uploads`, `index.php`); the `.htaccess` serves existing files directly. They are not in the local copy and not in git – they are copied on the server only. Check for `.php` files in them first: old scripts may fail on PHP 8.4. |
 
 ## 2. Prepare locally
 
@@ -55,18 +55,21 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 
 1. Create folder `/lp13/` and upload: `composer.json/lock`, `vendor/`, `config/` (incl. the server
    `settings.php`), `public/` (incl. `_assets/`, `index.php`, `.htaccess`, `typo3temp/` empty) and an empty `var/`.
-2. **fileadmin** (1 GB) and **uploads/**: with SSH, copy on the server from the old site
+2. **Old root folders**: on the server, check for PHP scripts, then copy (originals stay in place):
+   `find ~/presse ~/material ~/images ~/de -name '*.php' | head` and
+   `cp -a ~/presse ~/material ~/images ~/de ~/lp13/public/`. Test a few old URLs on the staging address.
+3. **fileadmin** (1 GB) and **uploads/**: with SSH, copy on the server from the old site
    (`cp -a`); without SSH, upload from the local copy (identical to the server state of 2026-12-19).
    Then upload only files that changed on the server since 2026-12-19 (FileZilla: compare by date).
-3. **Database**: create the new DB, import a dump of the local upgraded DB
+4. **Database**: create the new DB, import a dump of the local upgraded DB
    (`mysqldump --default-character-set=utf8mb4 leipzig1813`).
-4. Point the test subdomain to `/lp13/public`, set PHP 8.4 for it (if per-domain), add its host
+5. Point the test subdomain to `/lp13/public`, set PHP 8.4 for it (if per-domain), add its host
    to `trustedHostsPattern`.
-5. Test (checklist in section 6). For the contact form, first redirect all form mails to yourself,
+6. Test (checklist in section 6). For the contact form, first redirect all form mails to yourself,
    so no test mail reaches the association:
    `plugin.tx_powermail.settings.setup.receiver.overwrite.email = <your address>` (staging only,
    remove afterwards).
-6. Install Tool → Environment Status: everything green (PHP extensions, ImageMagick, folders writable).
+7. Install Tool → Environment Status: everything green (PHP extensions, ImageMagick, folders writable).
 
 ## 4. Go-live day (about 1–2 hours)
 
@@ -107,7 +110,7 @@ new DB and can be copied back if needed.
 - [ ] Backend login, page module, list module, file list, editing and saving a content element.
 - [ ] Redirects from `.htaccess` still work; `http://` → `https://`, `.eu` and non-www variants.
 - [ ] Install Tool reachable only with password; Environment Status green.
-- [ ] Old non-TYPO3 URLs that must keep working (per answer 7).
+- [ ] Old URLs in `/presse/`, `/material/`, `/images/`, `/de/` load (per answer 7).
 
 ## 7. After go-live
 
