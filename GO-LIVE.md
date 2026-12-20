@@ -28,7 +28,7 @@ web root, the rest (`vendor/`, `config/`, `var/`) stays outside the web root.
 |---|---|---|
 | 1 | Is the PHP version set **per domain** or for the **whole webspace**? | torhaus-doelitz (WordPress) is on the same webspace. If it is webspace-wide, switching to 8.4 also switches torhaus and the old TYPO3 10 (which cannot run on PHP 8) → the PHP switch and the domain switch must happen together, and torhaus must be checked on 8.4 first. |
 | 2 | Is PHP **8.4** offered? Which extensions/limits (intl, gd, zip, mbstring, pdo_mysql, fileinfo, `memory_limit` ≥ 256M, `max_execution_time` ≥ 240)? | TYPO3 13 requirements; the Install Tool's "Environment Status" shows it once uploaded. |
-| 3 | Is **SSH** available for the webspace user? | With SSH: upload one zip and unpack, copy fileadmin on the server, run `vendor/bin/typo3` commands. Without: everything via SFTP (vendor/ has ~14,000 files, fileadmin ~1 GB). |
+| 3 | Is **SSH** available for the webspace user? | With SSH: upload one zip and unpack, copy fileadmin on the server, run `vendor/bin/typo3` commands. Without: everything via SFTP (vendor/ has ~16,500 files / 133 MB, fileadmin ~1 GB). |
 | 4 | Can a domain/subdomain **target folder** be set to `/lp13/public`? Can a test subdomain be created? | Web root must be `public/`; staging needs its own address. |
 | 5 | Can a **second database** be created? | The new site gets its own DB; the old DB stays as fallback. |
 | 6 | Is **ImageMagick/GraphicsMagick** available, at which path? | Thumbnails for newly uploaded images. Current setting is `/usr/bin/`. |
@@ -112,6 +112,7 @@ new DB and can be copied back if needed.
 
 - After ~2 weeks without problems: apply TYPO3's remaining "remove" schema changes
   (Install Tool → Analyze Database Structure: rename/drop obsolete fields and tables).
-- Optional: convert the 13 remaining latin1 tables to utf8mb4.
+- Optional: convert the 13 remaining latin1 tables to utf8mb4 (incl. `sys_file`, `sys_file_reference`,
+  `sys_file_metadata`, `sys_category`; matters for file names/metadata with special characters).
 - After ~4 weeks: archive the old site folder and old DB (download, then delete on the server).
 - Keep TYPO3 13 updated (patch releases); free support until 31 Dec 2027, then plan TYPO3 14.
